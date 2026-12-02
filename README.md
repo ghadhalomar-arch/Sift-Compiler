@@ -6,23 +6,26 @@
 
 **COMPILER DESIGN PROJECT**
 
-Phase 01 · Lexical Analysis
+Phase 01 · Lexical Analysis  
+Phase 02 · Syntax Analysis
 
 <br>
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
-![Status](https://img.shields.io/badge/Phase_1-Completed-2E8B57?style=flat-square)
+![Phase 1](https://img.shields.io/badge/Phase_1-Completed-2E8B57?style=flat-square)
+![Phase 2](https://img.shields.io/badge/Phase_2-Implemented-2E8B57?style=flat-square)
+![SLR](https://img.shields.io/badge/Parser-SLR(1)-007ACC?style=flat-square)
 ![Project](https://img.shields.io/badge/Academic-6C63FF?style=flat-square)
 
 <br>
 
 *A lightweight compiler front-end designed to transform*
-*simple source code into structured lexical information.*
+*source code into structured lexical and syntactic information.*
 
 ---
 
-**Overview** · **Features** · **Architecture** · **Installation** · **Testing**
+**Overview** · **Features** · **Architecture** · **Parsing** · **Installation** · **Testing**
 
 </div>
 
@@ -34,13 +37,20 @@ Phase 01 · Lexical Analysis
 
 This project is developed as part of the **Compilers** course at Imam Mohammad Ibn Saud Islamic University.
 
-The current implementation focuses on **Phase 1: Lexical Analysis**, where source code is processed to identify valid tokens, construct a symbol table, and detect lexical errors.
+The current implementation covers two phases:
 
-The application provides an interactive interface built with Streamlit, allowing users to write or select Sift programs and inspect the scanning results.
+| Phase | Description |
+|:---|:---|
+| **Phase 01 — Lexical Analysis** | Token recognition, symbol table construction, and lexical error detection |
+| **Phase 02 — Syntax Analysis** | SLR(1) parsing, grammar validation, parsing trace, and parse tree construction |
+
+The application provides an interactive interface built with Streamlit, allowing users to write or select Sift programs and inspect both lexical and syntactic analysis results.
 
 <br>
 
 ## 02 — Core Features
+
+### Phase 01 — Lexical Analysis
 
 | Feature | Description |
 |:---|:---|
@@ -50,55 +60,82 @@ The application provides an interactive interface built with Streamlit, allowing
 | **Symbol Table** | Records identifiers and their first occurrence |
 | **Error Detection** | Detects invalid lexical patterns |
 | **Line Tracking** | Reports the location of lexical errors |
-| **Sample Programs** | Provides predefined programs for testing |
-| **Interactive Editor** | Allows users to enter and scan source code |
+
+### Phase 02 — Syntax Analysis
+
+| Feature | Description |
+|:---|:---|
+| **SLR(1) Parser** | Validates source code against the Sift grammar |
+| **Token Conversion** | Converts scanner tokens into grammar terminals |
+| **ACTION & GOTO Tables** | Controls parsing decisions and state transitions |
+| **Shift-Reduce Parsing** | Processes tokens using a stack-based algorithm |
+| **Parsing Trace** | Displays each parsing step |
+| **Parse Tree** | Represents the hierarchical grammatical structure |
+| **Syntax Error Detection** | Reports the line, found token, and expected tokens |
+| **Interactive Testing** | Provides valid and invalid sample programs |
 
 <br>
 
 ## 03 — System Architecture
 
-The application consists of two main components.
+```text
+              Sift Source Code
+                     |
+                     v
+              Lexical Analyzer
+                     |
+          +----------+----------+
+          |          |          |
+          v          v          v
+        Tokens     Symbol     Lexical
+                   Table      Errors
+          |
+          v
+    Token Conversion
+          |
+          v
+      SLR(1) Parser <----- ACTION & GOTO
+          |
+    +-----+------+---------+
+    |            |         |
+    v            v         v
+ Parsing       Parse     Syntax
+  Trace        Tree      Errors
+```
 
 ### 3.1 Lexical Analyzer
 
 **File:** `scanner.py`
 
-Responsible for processing the input source code through regular expressions and identifying its lexical elements.
+Processes source code using regular expressions and identifies its lexical elements.
 
-```text
-          Sift Source Code
-                 |
-                 v
-          Lexical Scanner
-                 |
-         +-------+-------+
-         |       |       |
-         v       v       v
-       Tokens  Symbol   Lexical
-               Table    Errors
-```
+### 3.2 Syntax Analyzer
 
-### 3.2 User Interface
+**File:** `parser.py`
+
+Implements a table-driven SLR(1) parser using a stack and shift-reduce operations.
+
+### 3.3 Parsing Table
+
+**File:** `parsing_table.py`
+
+Contains the ACTION and GOTO dictionaries used by the parser.
+
+### 3.4 Table Conversion
+
+**Files:** `convert_table.py` and `Sift_SLR_Table.xlsx`
+
+Converts the Excel-based SLR parsing table into Python dictionaries.
+
+### 3.5 User Interface
 
 **File:** `app.py`
 
-Provides an interactive environment for entering Sift programs, running the scanner, and viewing its results.
-
-The interface includes:
-
-- Source code editor
-- Sample program selector
-- Run Scanner button
-- Total token counter
-- Tokens table
-- Symbol table
-- Lexical errors panel
+Integrates lexical and syntax analysis into a single interactive Streamlit application.
 
 <br>
 
 ## 04 — Token Specification
-
-The lexical analyzer recognizes six primary token categories.
 
 | Token Class | Description | Example |
 |:---|:---|:---|
@@ -109,10 +146,10 @@ The lexical analyzer recognizes six primary token categories.
 | `OPERATOR` | Arithmetic and comparison operators | `+`, `=`, `>=` |
 | `DELIMITER` | Structural punctuation | `(`, `)`, `,`, `.` |
 
-**Scanner Rules**
+### Scanner Rules
 
 - Identifiers begin with a letter and have a maximum length of 16 characters.
-- Numeric values contain 1–10 digits with an optional decimal part.
+- Numeric values contain 1–10 digits before an optional decimal part.
 - Keywords are recognized after identifier matching.
 - Comments beginning with `#` are ignored.
 - Tokens are matched using the longest-match principle.
@@ -120,34 +157,123 @@ The lexical analyzer recognizes six primary token categories.
 
 <br>
 
-## 05 — Lexical Error Handling
+## 05 — SLR(1) Syntax Analysis
 
-The scanner identifies four categories of lexical errors.
+The syntax analyzer validates the sequence of tokens produced by the lexical analyzer according to the Sift grammar.
+
+### Grammar and Parsing Components
+
+| Component | Description |
+|:---|:---|
+| **Grammar** | 35 productions, including the augmented production |
+| **LR(0) States** | 83 states |
+| **FIRST & FOLLOW** | Sets used in SLR table construction |
+| **ACTION Table** | Determines shift, reduce, accept, and error actions |
+| **GOTO Table** | Determines transitions for non-terminal symbols |
+| **Parsing Stack** | Stores grammar symbols and parser states |
+
+### Parser Operations
+
+| Operation | Description |
+|:---|:---|
+| **Shift** | Moves the current token onto the stack |
+| **Reduce** | Applies a grammar production |
+| **Accept** | Indicates successful syntax analysis |
+| **Error** | Stops parsing and reports an unexpected token |
+
+### Token Conversion
+
+| Scanner Token | Parser Terminal |
+|:---|:---|
+| `IDENTIFIER` | `ID` |
+| `NUMBER` | `NUMLIT` |
+| `TEXT` | `STRLIT` |
+| `=` | `ASSIGN` |
+| Comparison operators | `RELOP` |
+| `number` | `NUMBER_T` |
+| `text` | `TEXT_T` |
+
+### Parsing Trace
+
+The parser records the following information at each step:
+
+| Column | Description |
+|:---|:---|
+| **Step** | Current parsing step |
+| **Stack** | Current parser stack |
+| **Input** | Remaining input tokens |
+| **Action** | Selected parsing operation |
+
+<br>
+
+## 06 — Error Handling
+
+### Lexical Errors
 
 | Error Category | Example | Description |
 |:---|:---|:---|
-| Unknown Symbol | `@` | Character not recognized by the language |
+| Unknown Symbol | `@` | Unrecognized character |
 | Malformed Number | `12abc` | Invalid numeric format |
 | Unclosed Text | `"Hello` | Missing closing quotation mark |
 | Long Identifier | `verylongidentifiername` | Identifier exceeds 16 characters |
 
-Every detected error includes its corresponding **source line number**.
+### Syntax Errors
+
+| Error Category | Example |
+|:---|:---|
+| Missing Expression | `let x =` |
+| Missing End | Program without `end` |
+| Unexpected Token | Invalid token sequence |
+| Missing Parenthesis | Incomplete expression |
+
+When a syntax error occurs, the parser reports:
+
+- Source line number
+- Found token
+- Expected tokens
+
+The parser stops at the first syntax error. Syntax analysis is skipped when lexical errors are detected.
 
 <br>
 
-## 06 — Technology Stack
+## 07 — Graphical User Interface
+
+The Streamlit interface integrates both compiler phases into one application.
+
+### Interface Components
+
+- Source code editor
+- Sample program selector
+- Load Sample button
+- Run Compiler button
+- Total token counter
+
+### Result Tabs
+
+| Tab | Description |
+|:---|:---|
+| **Tokens** | Token type, lexeme, and line number |
+| **Symbol Table** | Identifiers and their first occurrence |
+| **Lexical Errors** | Detected lexical errors |
+| **Parse** | Parsing trace, parse tree, and syntax errors |
+
+<br>
+
+## 08 — Technology Stack
 
 | Technology | Role |
 |:---|:---|
-| **Python** | Core implementation |
+| **Python** | Core compiler implementation |
 | **Regular Expressions** | Lexical pattern recognition |
+| **SLR(1)** | Syntax analysis |
 | **Streamlit** | Web-based user interface |
 | **Pandas** | Tabular presentation of results |
+| **OpenPyXL** | Excel parsing table conversion |
 | **Git & GitHub** | Version control and repository management |
 
 <br>
 
-## 07 — Getting Started
+## 09 — Getting Started
 
 ### Prerequisites
 
@@ -157,12 +283,15 @@ Make sure Python is installed on your machine.
 
 **Step 1 — Clone the repository**
 
-Download or clone the repository and open the project directory.
+```bash
+git clone https://github.com/ghadhalomar-arch/Sift-Compiler.git
+cd Sift-Compiler
+```
 
 **Step 2 — Install dependencies**
 
 ```bash
-python -m pip install streamlit pandas
+python -m pip install streamlit pandas openpyxl
 ```
 
 **Step 3 — Launch the application**
@@ -171,64 +300,129 @@ python -m pip install streamlit pandas
 python -m streamlit run app.py
 ```
 
-**Step 4 — Run the scanner**
+**Step 4 — Run the compiler**
 
-1. Open the Streamlit application.
-2. Select a sample program or write your own Sift code.
-3. Click **Run Scanner**.
-4. Explore the generated results.
+1. Select a sample program or write your own Sift code.
+2. Click **Load Sample** if using a predefined program.
+3. Click **Run Compiler**.
+4. Explore the lexical analysis results.
+5. Open the **Parse** tab to inspect the syntax analysis results.
+
+### Optional — Regenerate the Parsing Table
+
+```bash
+python convert_table.py
+```
+
+The parsing table is already available in `parsing_table.py`, so regeneration is not required for normal use.
 
 <br>
 
-## 08 — Example
+## 10 — Testing and Examples
 
-### Sample Input
+### Test Case 01 — Arithmetic Expressions
 
 ```text
-analysis Grades
+analysis Calculations
+let x = 10
+let y = 5
+let result = (x + y) * 2
+show result
+end
+```
+
+**Expected Result:** Parsing successful.
+
+### Test Case 02 — Filtering and Sorting
+
+```text
+analysis StudentGrades
 load students from "students.csv" with (name text, score number)
+keep students where score >= 60
+sort students by score desc
 let total = count(students)
 show total
 end
 ```
 
-### Expected Output Structure
+**Expected Result:** Parsing successful.
 
-The scanner produces three main outputs:
+### Test Case 03 — Conditional Statements
 
-| Output | Information |
-|:---|:---|
-| **Tokens** | Type, line number, and lexeme |
-| **Symbol Table** | Identifier name and first appearance |
-| **Lexical Errors** | Error description and source line |
+```text
+analysis GradeCheck
+let score = 85
+if score >= 60 then
+    show "Passed"
+otherwise
+    show "Failed"
+done
+end
+```
 
-> **Note:** Phase 1 performs lexical analysis only. Sift programs are scanned but not executed.
+**Expected Result:** Parsing successful.
+
+### Test Case 04 — Missing Expression
+
+```text
+analysis Test
+let x =
+end
+```
+
+**Expected Result:** Syntax Error.
+
+### Test Case 05 — Missing End
+
+```text
+analysis Test
+let x = 10
+show x
+```
+
+**Expected Result:** Syntax Error.
+
+### Test Summary
+
+| Test Case | Category | Expected Result |
+|:---|:---|:---:|
+| Arithmetic Expressions | Valid | Accepted |
+| Filtering and Sorting | Valid | Accepted |
+| Conditional Statements | Valid | Accepted |
+| Missing Expression | Invalid | Rejected |
+| Missing End | Invalid | Rejected |
+
+> **Note:** The current implementation performs lexical and syntax analysis only. Sift programs are analyzed but not executed.
 
 <br>
 
-## 09 — Project Structure
+## 11 — Project Structure
 
 ```text
 Sift-Compiler/
 │
-├── scanner.py       # Lexical analyzer
-├── app.py           # Streamlit application
-└── README.md        # Project documentation
+├── scanner.py             # Lexical analyzer
+├── parser.py              # SLR(1) parser
+├── parsing_table.py       # ACTION and GOTO dictionaries
+├── convert_table.py       # Excel table conversion
+├── Sift_SLR_Table.xlsx    # SLR parsing table
+├── app.py                 # Streamlit application
+└── README.md              # Project documentation
 ```
 
 <br>
 
-## 10 — Development Roadmap
+## 12 — Development Roadmap
 
 | Phase | Scope | Progress |
 |:---|:---|:---:|
 | **01** | Lexical Analysis | Completed |
-| **02** | Syntax Analysis — SLR(1) Parser | Planned |
-| **03** | Semantic Analysis & Code Generation | Planned |
+| **02** | Syntax Analysis — SLR(1) Parser | Implemented |
+| **03** | Semantic Analysis & Code Generation | Future Work |
 
 <br>
 
-## 11 — Academic Information
+## 13 — Academic Information
 
 | | |
 |:---|:---|
@@ -236,8 +430,9 @@ Sift-Compiler/
 | **Course** | CS1313 — Compilers |
 | **University** | Imam Mohammad Ibn Saud Islamic University |
 | **Department** | Computer Science |
-| **Current Phase** | Phase 1 — Lexical Analyzer |
+| **Current Phase** | Phase 2 — Syntax Analysis |
 | **Programming Language** | Python |
+| **Parser Type** | SLR(1) |
 
 <br>
 
@@ -249,12 +444,14 @@ Sift-Compiler/
 
 **Phase 01 — Lexical Analysis**
 
+**Phase 02 — Syntax Analysis**
+
 *Computer Science · Compiler Design*
 
 Imam Mohammad Ibn Saud Islamic University
 
 <br>
 
-![Project Status](https://img.shields.io/badge/PROJECT-PHASE_1_COMPLETE-6C63FF?style=for-the-badge)
+![Project Status](https://img.shields.io/badge/PROJECT-PHASE_2_IMPLEMENTED-6C63FF?style=for-the-badge)
 
 </div>
