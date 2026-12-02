@@ -13,9 +13,7 @@ let total = count(students)
 keep students where score >= 60
 show total
 end''',
-    "Sales - Sorting and Filtering": '''# Test case 3 - Sorting and Filtering
-
-analysis Sales
+    "Sales - Sorting and Filtering": '''analysis Sales
 load sales from "sales.csv" with (city text, amount number)
 let limit = 100
 keep sales where amount >= limit
