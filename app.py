@@ -2,6 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from scanner import scan
+from parser import parser, convert_tokens
 
 
 # These examples are scanned, not executed in Phase 1.
@@ -53,6 +54,36 @@ show "missing quote
 show @
 end''',
 
+"Syntax Error - Missing Expression": """analysis Test
+let x =
+end""",
+
+"Syntax Error - Missing End": """analysis Test
+let x = 10
+show x""",
+    "Syntax Test 1 - Arithmetic Expressions": """analysis Calculations
+let x = 10
+let y = 5
+let result = (x + y) * 2
+show result
+end""",
+
+    "Syntax Test 2 - Filtering and Sorting": """analysis StudentGrades
+load students from "students.csv" with (name text, score number)
+keep students where score >= 60
+sort students by score desc
+let total = count(students)
+show total
+end""",
+
+    "Syntax Test 3 - Conditional Statements": """analysis GradeCheck
+let score = 85
+if score >= 60 then
+    show "Passed"
+otherwise
+    show "Failed"
+done
+end""",
 }
 
 
@@ -69,7 +100,7 @@ st.set_page_config(
 
 # Original heading and content order retained.
 st.title("Sift Compiler")
-st.subheader("Phase 1 - Lexical Analyzer")
+st.subheader("Phase 1 & 2 - Lexical and Syntax Analyzer")
 
 
 if "sift_source" not in st.session_state:
@@ -99,7 +130,7 @@ source = st.text_area(
     height=250
 )
 
-if st.button("Run Scanner"):
+if st.button("Run Compiler"):
     if not source.strip():
         st.session_state["scan_result"] = None
         st.warning("Enter a Sift program before running the scanner.")
@@ -134,8 +165,8 @@ if result is not None:
 
     st.metric("Total Tokens", len(tokens))
 
-    tab1, tab2, tab3 = st.tabs([
-        "Tokens", "Symbol Table", "Lexical Errors"
+    tab1, tab2, tab3 , tab4 = st.tabs([
+        "Tokens", "Symbol Table", "Lexical Errors","parse"
     ])
 
     with tab1:
@@ -163,3 +194,50 @@ if result is not None:
                 st.error(str(error))
         else:
             st.success("No lexical errors found")
+
+    with tab4:
+        if errors:
+            st.warning("Fix lexical errors before parsing.")
+
+        else:
+            lines = []
+            for token in tokens:
+                lines.append(token["Line"])
+
+            lines.append(len(result["source"].splitlines()))
+
+            parser_tokens = convert_tokens(tokens)
+
+            success , trace , tree , error = parser(
+                parser_tokens,lines
+            )
+            st.subheader("Parsing Trace")
+            st.dataframe(
+                pd.DataFrame(trace),
+                use_container_width=True
+            )
+
+            if success :
+                st.success("Parsing successful")
+                st.subheader("Parse Tree")
+
+                def tree_text(node, level=0):
+                    name, children = node
+                    text = "  " * level + name + "\n"
+
+                    for child in children:
+                        text += tree_text(child, level+1)
+
+                    return text
+
+                st.code(tree_text(tree), language="text")
+
+            else:
+                st.error("Syntax Error")
+                st.write("Line:", error["Line"])
+                st.write("Found:", error["Found"])
+                st.write("Expected:", error["Expected"])
+
+
+
+
