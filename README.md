@@ -1,4 +1,3 @@
-
 <div align="center">
 
 # SIFT
@@ -7,25 +6,26 @@
 **COMPILER DESIGN PROJECT**
 
 Phase 01 · Lexical Analysis  
-Phase 02 · Syntax Analysis
+Phase 02 · Syntax Analysis  
+Phase 03 · Semantic Analysis & Code Generation
 
 <br>
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
 ![Phase 1](https://img.shields.io/badge/Phase_1-Completed-2E8B57?style=flat-square)
-![Phase 2](https://img.shields.io/badge/Phase_2-Implemented-2E8B57?style=flat-square)
+![Phase 2](https://img.shields.io/badge/Phase_2-Completed-2E8B57?style=flat-square)
+![Phase 3](https://img.shields.io/badge/Phase_3-Completed-2E8B57?style=flat-square)
 ![SLR](https://img.shields.io/badge/Parser-SLR(1)-007ACC?style=flat-square)
 ![Project](https://img.shields.io/badge/Academic-6C63FF?style=flat-square)
 
 <br>
 
-*A lightweight compiler front-end designed to transform*
-*source code into structured lexical and syntactic information.*
+*A lightweight compiler designed for readable and structured data analysis.*
 
 ---
 
-**Overview** · **Features** · **Architecture** · **Parsing** · **Installation** · **Testing**
+**Overview** · **Features** · **Architecture** · **Semantic Analysis** · **Installation** · **Testing**
 
 </div>
 
@@ -33,18 +33,17 @@ Phase 02 · Syntax Analysis
 
 ## 01 — Project Overview
 
-**Sift** is a simple programming language designed to make data analysis more accessible through readable, structured commands.
+**Sift** is a simple programming language designed to make data analysis more accessible through readable and structured commands.
 
-This project is developed as part of the **Compilers** course at Imam Mohammad Ibn Saud Islamic University.
+This project was developed as part of the **Compilers** course at Imam Mohammad Ibn Saud Islamic University.
 
-The current implementation covers two phases:
+The project covers three phases:
 
 | Phase | Description |
 |:---|:---|
 | **Phase 01 — Lexical Analysis** | Token recognition, symbol table construction, and lexical error detection |
 | **Phase 02 — Syntax Analysis** | SLR(1) parsing, grammar validation, parsing trace, and parse tree construction |
-
-The application provides an interactive interface built with Streamlit, allowing users to write or select Sift programs and inspect both lexical and syntactic analysis results.
+| **Phase 03 — Semantic Analysis & Code Generation** | Semantic validation, type checking, symbol table management, and code generation |
 
 <br>
 
@@ -54,7 +53,7 @@ The application provides an interactive interface built with Streamlit, allowing
 
 | Feature | Description |
 |:---|:---|
-| **Lexical Scanning** | Reads and analyzes Sift source code |
+| **Lexical Scanning** | Analyzes Sift source code |
 | **Token Recognition** | Identifies six token categories |
 | **Token Classification** | Displays token type, lexeme, and line number |
 | **Symbol Table** | Records identifiers and their first occurrence |
@@ -70,68 +69,54 @@ The application provides an interactive interface built with Streamlit, allowing
 | **ACTION & GOTO Tables** | Controls parsing decisions and state transitions |
 | **Shift-Reduce Parsing** | Processes tokens using a stack-based algorithm |
 | **Parsing Trace** | Displays each parsing step |
-| **Parse Tree** | Represents the hierarchical grammatical structure |
-| **Syntax Error Detection** | Reports the line, found token, and expected tokens |
-| **Interactive Testing** | Provides valid and invalid sample programs |
+| **Parse Tree** | Represents the grammatical structure |
+| **Syntax Error Detection** | Reports unexpected tokens and expected terminals |
+
+### Phase 03 — Semantic Analysis & Code Generation
+
+| Feature | Description |
+|:---|:---|
+| **Semantic Analysis** | Validates the meaning of Sift programs |
+| **Semantic Symbol Table** | Maintains identifier and data type information |
+| **Type Checking** | Determines expression and variable types |
+| **Type Rules** | Defines valid combinations of operand types |
+| **Type Error Detection** | Reports incompatible data types |
+| **Code Generation** | Translates Sift programs into target code |
+| **GUI Integration** | Displays compiler analysis results |
 
 <br>
 
 ## 03 — System Architecture
 
-```text
-              Sift Source Code
-                     |
-                     v
-              Lexical Analyzer
-                     |
-          +----------+----------+
-          |          |          |
-          v          v          v
-        Tokens     Symbol     Lexical
-                   Table      Errors
-          |
-          v
-    Token Conversion
-          |
-          v
-      SLR(1) Parser <----- ACTION & GOTO
-          |
-    +-----+------+---------+
-    |            |         |
-    v            v         v
- Parsing       Parse     Syntax
-  Trace        Tree      Errors
+```mermaid
+flowchart TD
+    A[Sift Source Code] --> B[Lexical Analyzer]
+    B --> C[Tokens]
+    B --> D[Lexical Errors]
+    C --> E[SLR Parser]
+    F[ACTION and GOTO Tables] --> E
+    E --> G[Parse Tree]
+    E --> H[Syntax Errors]
+    G --> I[Semantic Analyzer]
+    I --> J[Semantic Symbol Table]
+    I --> K[Type Checking]
+    I --> L[Semantic Errors]
+    I --> M[Code Generation]
+    M --> N[Generated Code]
 ```
 
-### 3.1 Lexical Analyzer
+### Compiler Components
 
-**File:** `scanner.py`
-
-Processes source code using regular expressions and identifies its lexical elements.
-
-### 3.2 Syntax Analyzer
-
-**File:** `parser.py`
-
-Implements a table-driven SLR(1) parser using a stack and shift-reduce operations.
-
-### 3.3 Parsing Table
-
-**File:** `parsing_table.py`
-
-Contains the ACTION and GOTO dictionaries used by the parser.
-
-### 3.4 Table Conversion
-
-**Files:** `convert_table.py` and `Sift_SLR_Table.xlsx`
-
-Converts the Excel-based SLR parsing table into Python dictionaries.
-
-### 3.5 User Interface
-
-**File:** `app.py`
-
-Integrates lexical and syntax analysis into a single interactive Streamlit application.
+| Component | File |
+|:---|:---|
+| Lexical Analyzer | `scanner.py` |
+| Syntax Analyzer | `parser.py` |
+| Parsing Table | `parsing_table.py` / Excel table |
+| Parse Tree | `parse_tree.py` |
+| Semantic Analyzer | `semantic.py` |
+| Semantic Symbol Table | `symbol_table.py` |
+| Code Generator | `code_generator.py` |
+| User Interface | `app.py` |
 
 <br>
 
@@ -148,9 +133,9 @@ Integrates lexical and syntax analysis into a single interactive Streamlit appli
 
 ### Scanner Rules
 
-- Identifiers begin with a letter and have a maximum length of 16 characters.
+- Identifiers begin with a letter.
+- Identifiers have a maximum length of 16 characters.
 - Numeric values contain 1–10 digits before an optional decimal part.
-- Keywords are recognized after identifier matching.
 - Comments beginning with `#` are ignored.
 - Tokens are matched using the longest-match principle.
 - Identifiers are stored in lowercase.
@@ -170,32 +155,18 @@ The syntax analyzer validates the sequence of tokens produced by the lexical ana
 | **FIRST & FOLLOW** | Sets used in SLR table construction |
 | **ACTION Table** | Determines shift, reduce, accept, and error actions |
 | **GOTO Table** | Determines transitions for non-terminal symbols |
-| **Parsing Stack** | Stores grammar symbols and parser states |
+| **Parsing Stack** | Maintains parsing information |
 
 ### Parser Operations
 
 | Operation | Description |
 |:---|:---|
-| **Shift** | Moves the current token onto the stack |
+| **Shift** | Processes the current input token |
 | **Reduce** | Applies a grammar production |
 | **Accept** | Indicates successful syntax analysis |
-| **Error** | Stops parsing and reports an unexpected token |
-
-### Token Conversion
-
-| Scanner Token | Parser Terminal |
-|:---|:---|
-| `IDENTIFIER` | `ID` |
-| `NUMBER` | `NUMLIT` |
-| `TEXT` | `STRLIT` |
-| `=` | `ASSIGN` |
-| Comparison operators | `RELOP` |
-| `number` | `NUMBER_T` |
-| `text` | `TEXT_T` |
+| **Error** | Reports an unexpected token |
 
 ### Parsing Trace
-
-The parser records the following information at each step:
 
 | Column | Description |
 |:---|:---|
@@ -206,16 +177,54 @@ The parser records the following information at each step:
 
 <br>
 
-## 06 — Error Handling
+## 06 — Semantic Analysis
+
+Semantic analysis checks the meaning of a program after successful syntax analysis.
+
+### Semantic Symbol Table
+
+The semantic symbol table maintains information about declared identifiers and their associated data types.
+
+### Type Checking
+
+The `get_type()` function determines the data type of literals, identifiers, and arithmetic expressions.
+
+During variable declaration, the inferred type is stored in the semantic symbol table.
+
+### Type Rules
+
+| Expression | Result Type |
+|:---|:---:|
+| Numeric literal | `number` |
+| Text literal | `text` |
+| number + number | `number` |
+| number - number | `number` |
+| number * number | `number` |
+| number / number | `number` |
+| Arithmetic with text | Type Error |
+
+### Type Error Detection
+
+Arithmetic operations require numeric operands. Incompatible operand types are reported as semantic errors with their corresponding line numbers.
+
+### Code Generation
+
+The code generation component translates Sift programs into target code after the required analysis stages.
+
+<br>
+
+## 07 — Error Handling
+
+The compiler provides error detection across its analysis phases.
 
 ### Lexical Errors
 
-| Error Category | Example | Description |
-|:---|:---|:---|
-| Unknown Symbol | `@` | Unrecognized character |
-| Malformed Number | `12abc` | Invalid numeric format |
-| Unclosed Text | `"Hello` | Missing closing quotation mark |
-| Long Identifier | `verylongidentifiername` | Identifier exceeds 16 characters |
+| Error Category | Example |
+|:---|:---|
+| Unknown Symbol | `@` |
+| Malformed Number | `12abc` |
+| Unclosed Text | `"Hello` |
+| Long Identifier | `verylongidentifiername` |
 
 ### Syntax Errors
 
@@ -226,19 +235,18 @@ The parser records the following information at each step:
 | Unexpected Token | Invalid token sequence |
 | Missing Parenthesis | Incomplete expression |
 
-When a syntax error occurs, the parser reports:
+### Semantic Errors
 
-- Source line number
-- Found token
-- Expected tokens
-
-The parser stops at the first syntax error. Syntax analysis is skipped when lexical errors are detected.
+| Error Category | Description |
+|:---|:---|
+| Undeclared Identifier | Use of an identifier before declaration |
+| Type Error | Incompatible operand types |
 
 <br>
 
-## 07 — Graphical User Interface
+## 08 — Graphical User Interface
 
-The Streamlit interface integrates both compiler phases into one application.
+The application provides an interactive interface built with Streamlit.
 
 ### Interface Components
 
@@ -246,79 +254,66 @@ The Streamlit interface integrates both compiler phases into one application.
 - Sample program selector
 - Load Sample button
 - Run Compiler button
-- Total token counter
-
-### Result Tabs
-
-| Tab | Description |
-|:---|:---|
-| **Tokens** | Token type, lexeme, and line number |
-| **Symbol Table** | Identifiers and their first occurrence |
-| **Lexical Errors** | Detected lexical errors |
-| **Parse** | Parsing trace, parse tree, and syntax errors |
+- Token counter
+- Lexical analysis results
+- Parsing trace and parse tree
+- Semantic symbol table
+- Problem reporting
+- Code generation results
 
 <br>
 
-## 08 — Technology Stack
+## 09 — Technology Stack
 
 | Technology | Role |
 |:---|:---|
 | **Python** | Core compiler implementation |
 | **Regular Expressions** | Lexical pattern recognition |
 | **SLR(1)** | Syntax analysis |
-| **Streamlit** | Web-based user interface |
+| **Streamlit** | Interactive user interface |
 | **Pandas** | Tabular presentation of results |
-| **OpenPyXL** | Excel parsing table conversion |
-| **Git & GitHub** | Version control and repository management |
+| **OpenPyXL** | Excel parsing table processing |
+| **Matplotlib** | Visualization |
+| **Git & GitHub** | Version control and collaboration |
 
 <br>
 
-## 09 — Getting Started
+## 10 — Getting Started
 
 ### Prerequisites
 
 Make sure Python is installed on your machine.
 
-### Installation
-
-**Step 1 — Clone the repository**
+### Step 1 — Clone the Repository
 
 ```bash
 git clone https://github.com/ghadhalomar-arch/Sift-Compiler.git
 cd Sift-Compiler
 ```
 
-**Step 2 — Install dependencies**
+### Step 2 — Install Dependencies
 
 ```bash
-python -m pip install streamlit pandas openpyxl
+python -m pip install streamlit pandas openpyxl matplotlib
 ```
 
-**Step 3 — Launch the application**
+### Step 3 — Launch the Phase 3 Application
 
 ```bash
+cd My_Sift_Code
 python -m streamlit run app.py
 ```
 
-**Step 4 — Run the compiler**
+### Step 4 — Run the Compiler
 
-1. Select a sample program or write your own Sift code.
+1. Write a Sift program or select a sample.
 2. Click **Load Sample** if using a predefined program.
 3. Click **Run Compiler**.
-4. Explore the lexical analysis results.
-5. Open the **Parse** tab to inspect the syntax analysis results.
-
-### Optional — Regenerate the Parsing Table
-
-```bash
-python convert_table.py
-```
-
-The parsing table is already available in `parsing_table.py`, so regeneration is not required for normal use.
+4. Explore the lexical, syntactic, and semantic analysis results.
 
 <br>
 
-## 10 — Testing and Examples
+## 11 — Testing and Examples
 
 ### Test Case 01 — Arithmetic Expressions
 
@@ -331,7 +326,7 @@ show result
 end
 ```
 
-**Expected Result:** Parsing successful.
+**Expected Result:** Successful analysis.
 
 ### Test Case 02 — Filtering and Sorting
 
@@ -345,7 +340,7 @@ show total
 end
 ```
 
-**Expected Result:** Parsing successful.
+**Expected Result:** Valid program.
 
 ### Test Case 03 — Conditional Statements
 
@@ -360,24 +355,42 @@ done
 end
 ```
 
-**Expected Result:** Parsing successful.
+**Expected Result:** Valid program.
 
-### Test Case 04 — Missing Expression
+### Test Case 04 — Valid Type Checking
+
+```text
+analysis Test
+let x = 10
+let y = "Hello"
+let z = x + 5
+end
+```
+
+**Expected Semantic Symbol Table:**
+
+| Variable | Data Type |
+|:---|:---:|
+| x | number |
+| y | text |
+| z | number |
+
+### Test Case 05 — Invalid Type Checking
+
+```text
+analysis Test
+let x = "Hello" * 5
+end
+```
+
+**Expected Result:** Type Error.
+
+### Test Case 06 — Missing Expression
 
 ```text
 analysis Test
 let x =
 end
-```
-
-**Expected Result:** Syntax Error.
-
-### Test Case 05 — Missing End
-
-```text
-analysis Test
-let x = 10
-show x
 ```
 
 **Expected Result:** Syntax Error.
@@ -389,40 +402,41 @@ show x
 | Arithmetic Expressions | Valid | Accepted |
 | Filtering and Sorting | Valid | Accepted |
 | Conditional Statements | Valid | Accepted |
-| Missing Expression | Invalid | Rejected |
-| Missing End | Invalid | Rejected |
-
-> **Note:** The current implementation performs lexical and syntax analysis only. Sift programs are analyzed but not executed.
+| Valid Type Checking | Valid | Accepted |
+| Invalid Type Checking | Semantic Error | Rejected |
+| Missing Expression | Syntax Error | Rejected |
 
 <br>
 
-## 11 — Project Structure
+## 12 — Project Structure
+
+Key files in the Phase 3 implementation:
 
 ```text
-Sift-Compiler/
+My_Sift_Code/
 │
-├── scanner.py             # Lexical analyzer
-├── parser.py              # SLR(1) parser
-├── parsing_table.py       # ACTION and GOTO dictionaries
-├── convert_table.py       # Excel table conversion
-├── Sift_SLR_Table.xlsx    # SLR parsing table
-├── app.py                 # Streamlit application
-└── README.md              # Project documentation
+├── scanner.py
+├── parser.py
+├── parse_tree.py
+├── semantic.py
+├── symbol_table.py
+├── code_generator.py
+└── app.py
 ```
 
 <br>
 
-## 12 — Development Roadmap
+## 13 — Development Roadmap
 
 | Phase | Scope | Progress |
 |:---|:---|:---:|
 | **01** | Lexical Analysis | Completed |
-| **02** | Syntax Analysis — SLR(1) Parser | Implemented |
-| **03** | Semantic Analysis & Code Generation | Future Work |
+| **02** | Syntax Analysis | Completed |
+| **03** | Semantic Analysis & Code Generation | Completed |
 
 <br>
 
-## 13 — Academic Information
+## 14 — Academic Information
 
 | | |
 |:---|:---|
@@ -430,9 +444,9 @@ Sift-Compiler/
 | **Course** | CS1313 — Compilers |
 | **University** | Imam Mohammad Ibn Saud Islamic University |
 | **Department** | Computer Science |
-| **Current Phase** | Phase 2 — Syntax Analysis |
 | **Programming Language** | Python |
 | **Parser Type** | SLR(1) |
+| **Project Status** | Completed |
 
 <br>
 
@@ -446,12 +460,18 @@ Sift-Compiler/
 
 **Phase 02 — Syntax Analysis**
 
+**Phase 03 — Semantic Analysis & Code Generation**
+
+*From Source Code to Generated Code.*
+
+<br>
+
 *Computer Science · Compiler Design*
 
 Imam Mohammad Ibn Saud Islamic University
 
 <br>
 
-![Project Status](https://img.shields.io/badge/PROJECT-PHASE_2_IMPLEMENTED-6C63FF?style=for-the-badge)
+![Project Status](https://img.shields.io/badge/PROJECT-COMPLETED-2E8B57?style=for-the-badge)
 
 </div>
