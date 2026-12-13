@@ -1,5 +1,50 @@
 import symbol_table as st
 
+# determine the data type of an a expression
+def get_type(node, table=None):
+    # num check
+    if node.symbol.startswith("NUMLIT "):
+        return "number"
+    # text chack
+    if node.symbol.startswith("STRLIT "):
+        return "text"
+    # retrive the id type from symbol table 
+    if node.symbol.startswith("ID "):
+
+        if table is None :
+            symbol = st.check_identifier(node.lexeme , node.line)
+        else:
+              symbol = st.lookup_keep(table,node.lexeme,node.line)
+
+        if symbol is not None :
+            return symbol["type"]
+
+        return None
+    children = node.children
+    # check the expressions with one child
+    if len(children) == 1:
+        return get_type(children[0],table)
+    if len(children)==3:
+         # check inside parentheses
+        if children[0].lexeme == "(":
+            return get_type(children[0],table)
+        # determine types of both operands 
+        left = get_type(children[0],table)
+        right = get_type(children[2],table)
+
+        operator = children[1].lexeme
+        #check if both are num 
+        if operator in ["+","-","*","/"]:
+            if left is None or right is None:
+                return None
+            if left == "number" and right == "number":
+                            return "number"
+            # report 
+            st.errors.append(f"Line {children[1].line} : Type Error ")
+
+    return None
+            
+            
 # Check identifiers used inside expressions
 def check_expression(node, table=None):
 
@@ -67,11 +112,12 @@ def check_statement(node):
 
     # LET statement
     elif command == "let":
-        check_expression(children[3])
-
+        # determine the var type 
+        data_type = get_type(children[3])
+        # store the var and the type in the symbol table
         st.declare(
             children[1].lexeme,
-            None,
+            data_type,
             children[1].line
         )
 
