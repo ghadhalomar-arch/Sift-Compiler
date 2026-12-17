@@ -1,4 +1,4 @@
-
+import numpy as np
 import keyword
 
 # Store generated Python code, tables and scopes
@@ -278,7 +278,8 @@ def _sift_text(value):
 
 # Handle filtering conditions
 def _sift_mask(table, condition):
-    if isinstance(condition, bool):
+    if isinstance(condition, bool , np.bool_):
         return [condition] * len(table)
 
     return condition
+
