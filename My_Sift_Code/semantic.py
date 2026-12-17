@@ -122,6 +122,7 @@ def check_condition(node , table=None):
     children = node.children
     left = get_type(children[0],table)
     right = get_type(children[2],table)
+    operator = children[1].lexeme
 
     if left is not None and right is not None :
         if left !=right:
@@ -179,7 +180,7 @@ def check_statement(node):
         table = children[2].lexeme
 
         if st.check_table(table, children[2].line):
-            st.check_column(table, children[3].lexeme,
+            column = st.check_column(table, children[3].lexeme,
                             children[3].line)
 
             st.check_column(table, children[5].lexeme,
