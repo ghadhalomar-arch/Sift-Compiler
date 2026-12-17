@@ -125,7 +125,7 @@ def check_condition(node , table=None):
     operator = children[1].lexeme
 
     if left is not None and right is not None :
-        if left !=right:
+        if left != right or left not in ["number", "text"]::
               st.errors.append( f"Line {children[1].line}: Type Error")
         elif left=="text" and operator not in ["==","!="]:
              st.errors.append( f"Line {children[1].line}: Type Error")
